@@ -112,6 +112,19 @@ def _dense_query_vector(query: str, config: CollectionSettings, info: SearchInfo
     return embeddings.embed_dense([query])[0]
 
 
+FILTER_VALUE_RULE = "value must be text, an integer, true/false, or a non-empty list that is all text or all integers"
+
+
+def is_filter_value(value: Any) -> bool:
+    """The values Qdrant can exact-match. A stored list matches a filter on any one of its items."""
+    if isinstance(value, list):
+        return bool(value) and (
+            all(isinstance(v, str) for v in value)
+            or all(isinstance(v, int) and not isinstance(v, bool) for v in value)
+        )
+    return isinstance(value, str | int)
+
+
 def check_filters(
     filters: dict[str, Any] | None, filterable_fields: list[str]
 ) -> dict[str, Any]:
@@ -123,16 +136,8 @@ def check_filters(
                 f"Cannot filter on {field!r}: it is not in this collection's filterable_fields "
                 f"({allowed})"
             )
-        if isinstance(value, list):
-            if not value or not (
-                all(isinstance(v, str) for v in value)
-                or all(isinstance(v, int) and not isinstance(v, bool) for v in value)
-            ):
-                raise EngineError(
-                    f"Filter {field!r}: a list must be non-empty and all text or all integers"
-                )
-        elif not isinstance(value, str | int):
-            raise EngineError(f"Filter {field!r}: value must be text, an integer or true/false")
+        if not is_filter_value(value):
+            raise EngineError(f"Filter {field!r}: {FILTER_VALUE_RULE}")
     return dict(filters or {})
 
 

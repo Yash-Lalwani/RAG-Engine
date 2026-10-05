@@ -37,6 +37,26 @@ def test_metadata_filters_only_return_matching_chunks(make_collection, mode, ing
     assert many.chunks and {c.metadata["team"] for c in many.chunks} <= {"alpha", "gamma"}
 
 
+@pytest.mark.parametrize("mode", MODES)
+def test_filter_on_one_value_finds_documents_whose_list_contains_it(make_collection, mode, ingest_text):
+    cid = make_collection({"filterable_fields": ["nct_ids"]})
+    ingest_text(cid, "both", POD_TEXT, {"nct_ids": ["NCT001", "NCT002"]})
+    ingest_text(cid, "other", POD_TEXT, {"nct_ids": ["NCT003"]})
+
+    options = {"search_mode": mode}
+    hits = engine.search(cid, "pod", filters={"nct_ids": "NCT002"}, options=options)
+    assert hits.chunks and {c.doc_id for c in hits.chunks} == {"both"}
+
+    any_of = engine.search(cid, "pod", filters={"nct_ids": ["NCT003", "NCT999"]}, options=options)
+    assert any_of.chunks and {c.doc_id for c in any_of.chunks} == {"other"}
+
+
+def test_ingest_rejects_an_empty_list_in_a_filterable_field(make_collection, ingest_text):
+    cid = make_collection({"filterable_fields": ["nct_ids"]})
+    with pytest.raises(EngineError, match="non-empty list"):
+        ingest_text(cid, "doc", POD_TEXT, {"nct_ids": []})
+
+
 def test_filter_on_field_not_in_filterable_fields_is_rejected(make_collection, ingest_text):
     cid = make_collection({"filterable_fields": ["team"]})
     ingest_text(cid, "doc", POD_TEXT, {"team": "alpha", "owner": "sam"})

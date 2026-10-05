@@ -16,6 +16,7 @@ from rag_engine.ingestion.chunker import chunk_document
 from rag_engine.ingestion.parser import parse_document
 from rag_engine.models import EngineError, IngestResult
 from rag_engine.retrieval import embeddings, vector_store
+from rag_engine.retrieval.search import FILTER_VALUE_RULE, is_filter_value
 
 MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
 
@@ -107,14 +108,11 @@ def document_hash(data: bytes, metadata: dict[str, Any]) -> str:
 
 
 def check_metadata(metadata: dict[str, Any], filterable_fields: list[str]) -> None:
-    """Filterable fields must hold one simple value so exact-match filters work on them."""
+    """Filterable fields must hold values that exact-match filters work on."""
     for field in filterable_fields:
         value = metadata.get(field)
-        if value is not None and not isinstance(value, str | int):
-            raise EngineError(
-                f"metadata {field!r} is a filterable field, so its value must be text, "
-                "an integer or true/false"
-            )
+        if value is not None and not is_filter_value(value):
+            raise EngineError(f"metadata {field!r} is a filterable field, so its {FILTER_VALUE_RULE}")
     url = metadata.get("url")
     if url is not None and not isinstance(url, str):
         raise EngineError("metadata 'url' must be text")

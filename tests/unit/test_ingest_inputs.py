@@ -52,11 +52,21 @@ def test_size_limit(monkeypatch):
 
 
 def test_filterable_metadata_must_be_simple():
-    check_metadata({"team": "alpha", "tags": ["x", "y"]}, ["team"])
+    check_metadata({"team": "alpha", "tags": ["x", {"free": "form"}]}, ["team"])
     with pytest.raises(EngineError):
-        check_metadata({"team": ["alpha"]}, ["team"])
+        check_metadata({"team": 1.5}, ["team"])
     with pytest.raises(EngineError):
         check_metadata({"url": 5}, [])
+
+
+def test_filterable_metadata_may_be_a_list_of_text_or_integers():
+    check_metadata({"nct_ids": ["NCT001", "NCT002"], "phases": [1, 2]}, ["nct_ids", "phases"])
+
+
+@pytest.mark.parametrize("value", [[], ["NCT001", 2], [True, False], [1.5], [["nested"]]])
+def test_filterable_metadata_rejects_empty_and_mixed_lists(value):
+    with pytest.raises(EngineError, match="non-empty list"):
+        check_metadata({"nct_ids": value}, ["nct_ids"])
 
 
 def test_document_hash_covers_content_and_metadata():

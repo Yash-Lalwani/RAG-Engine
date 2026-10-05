@@ -1,0 +1,9 @@
+name: rag-engine-local
+
+volumes:
+  qdrant_data:
+    external: true
+    name: rag-engine_qdrant_data
+  postgres_data:
+    external: true
+    name: rag-engine_postgres_data

@@ -89,3 +89,19 @@ def test_comma_heavy_text_files_are_not_mistaken_for_csv():
     text = "Cast\n\nAlice, Bob, Carol, Dan\nEve, Frank, Grace, Heidi\n\nA film about a pilot, a poet, and a plan.\n"
     chunks = chunk_document(parse_document(text.encode(), "cast.txt"))
     assert chunks and "pilot" in " ".join(c["text"] for c in chunks)
+
+
+def test_body_text_mislabeled_as_heading_is_kept():
+    from docling_core.types.doc import DocItemLabel, DoclingDocument
+
+    from rag_engine.ingestion.chunker import chunk_document
+
+    body = "The scheduler filters the nodes and then scores them. " * 10
+    doc = DoclingDocument(name="scheduler")
+    doc.add_heading(text="Kubernetes Scheduler")
+    doc.add_heading(text=body)
+    doc.add_text(label=DocItemLabel.TEXT, text="Last modified February 2024.")
+
+    text = " ".join(c["text"] for c in chunk_document(doc))
+    assert "filters the nodes and then scores them" in text
+    assert "Kubernetes Scheduler" not in text

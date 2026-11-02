@@ -37,3 +37,4 @@ data/noise/
 # Eval results (only the summary is committed)
 eval/results/*
 !eval/results/summary.md
+.ua/

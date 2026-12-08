@@ -11,7 +11,7 @@ WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONUNBUFFERED=1
 
 # Dependencies first so this layer is cached; no dev group (no pytest or ruff).
-# --no-cache keeps uv's download cache out of the image. (Railway rejects cache mounts without its own ids.)
+# --no-cache keeps uv's download cache out of the image.
 COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project --no-cache
 COPY src ./src

@@ -49,6 +49,7 @@ ignore = ["E501", "B008"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["frontend"]
 addopts = "-m 'not integration and not llm'"
 filterwarnings = [
     # The LangSmith OpenAI wrapper serializes structured outputs; Pydantic warns about the

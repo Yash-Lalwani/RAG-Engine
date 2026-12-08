@@ -1,0 +1,19 @@
+.block-container { max-width: 68rem; padding-top: 2rem; padding-bottom: 4rem; }
+h1 { letter-spacing: -0.02em; }
+
+/* The pipeline: one cell per step, in the order the Engine runs them. */
+ol.steps.steps { list-style: none; margin: 0.25rem 0 1rem; padding: 0; display: grid; gap: 0.75rem 0.5rem;
+                 grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
+ol.steps.steps li { margin: 0; padding: 0.5rem 0 0; border-top: 3px solid #0A6B5B; font-size: 0.875rem; line-height: 1.35; }
+ol.steps.steps li.off { border-top-color: #D5DDDA; color: #5B6966; }
+.steps b, .steps span { display: block; }
+.steps b { font-weight: 600; }
+.steps .ms { color: #5B6966; font-variant-numeric: tabular-nums; }
+
+.passage { padding: 0.75rem 0; border-top: 1px solid #D5DDDA; overflow-wrap: anywhere; }
+.passage:first-child { border-top: 0; padding-top: 0; }
+.passage p { margin: 0.25rem 0 0; line-height: 1.5; }
+.passage .meta { color: #5B6966; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: #5B6966; opacity: 1; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { margin-top: -0.75rem; line-height: 1.4; }

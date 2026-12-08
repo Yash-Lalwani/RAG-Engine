@@ -16,6 +16,10 @@ build/
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
+
+# Personal Docker Compose overrides
+docker-compose.override.yml
 
 # Tool caches
 .pytest_cache/
@@ -34,7 +38,8 @@ htmlcov/
 # Generated data
 data/noise/
 
-# Eval results (only the summary is committed)
+# Eval results (only the summary and the run behind it are committed)
 eval/results/*
 !eval/results/summary.md
+!eval/results/20261013T083535Z.json
 .ua/

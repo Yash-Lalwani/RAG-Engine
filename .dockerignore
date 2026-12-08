@@ -9,5 +9,7 @@ data
 dev
 eval
 tests
+frontend
+.streamlit
 CLAUDE.md
 RAG_ENGINE_PLAN.md
